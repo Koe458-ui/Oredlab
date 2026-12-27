@@ -9,5 +9,12 @@ tools
 node_modules
 wrangler.jsonc
 .assetsignore
+package.json
+package-lock.json
+eslint.config.js
+.stylelintrc.json
+.htmlvalidate.json
+.htmlvalidateignore
+.prettierignore
 *.md
 LICENSE
