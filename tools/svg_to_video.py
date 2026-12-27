@@ -17,7 +17,7 @@ svgs = [
     if p.name != "logo.svg" and (not ONLY or p.stem.lower() in ONLY)
 ]
 if not svgs:
-    raise SystemExit("No matching SVGs found in assets/")
+    raise SystemExit("No matching SVGs found in assets/svg/")
 
 with sync_playwright() as p:
     browser = p.chromium.launch(args=["--no-sandbox", "--disable-dev-shm-usage"])

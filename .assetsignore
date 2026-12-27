@@ -2,7 +2,7 @@
 .github
 .githooks
 .gitignore
-assets/*.svg
+assets/svg
 ored
 Guide
 tools
