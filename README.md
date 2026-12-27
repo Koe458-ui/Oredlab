@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/logo.svg" width="120" alt="Logo">
+  <img src="./assets/svg/logo.svg" width="120" alt="Logo">
 </p>
 
 <h1 align="center">Oredlab </h1>
