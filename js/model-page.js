@@ -3,14 +3,41 @@ setupModelPage()
 function setupModelPage() {
   const hero = document.querySelector('main')
   const banner = document.querySelector('.model-banner')
+  const video = hero.querySelector('video')
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  let heroVisible = true
+
   buildBanner(banner)
+
+  function syncVideo() {
+    if (!video) return
+    if (heroVisible && !document.hidden && !reduced.matches) {
+      video.muted = true
+      video.playsInline = true
+      if (video.preload === 'none') video.preload = 'auto'
+      video.play().then(() => {
+        if (!heroVisible || document.hidden || reduced.matches) video.pause()
+      }).catch(() => {})
+    } else {
+      video.pause()
+    }
+  }
+
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
       entry.target.classList.toggle('offscreen', !entry.isIntersecting)
+      if (entry.target === hero) {
+        heroVisible = entry.isIntersecting
+        syncVideo()
+      }
     }
   }, { rootMargin: '120px 0px' })
+
   observer.observe(hero)
   observer.observe(banner)
+  document.addEventListener('visibilitychange', syncVideo)
+  reduced.addEventListener('change', syncVideo)
+  syncVideo()
 }
 
 function buildBanner(banner) {

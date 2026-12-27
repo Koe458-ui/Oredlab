@@ -2,14 +2,17 @@ setupModels()
 
 function setupModels() {
   const desktop = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)')
-  let active
-  let pending
+  let active = null
+  let activeArt = null
+  let timer = null
 
   function pause() {
-    active?.classList.remove('playing')
+    clearTimeout(timer)
+    timer = null
+    activeArt?.classList.remove('playing')
+    active?.pause()
     active = null
-    pending?.abort()
-    pending = null
+    activeArt = null
   }
 
   desktop.addEventListener('change', pause)
@@ -18,36 +21,38 @@ function setupModels() {
 
   for (const card of document.querySelectorAll('.model-box')) {
     const art = card.querySelector('.model-art')
+    if (!art) continue
+
     card.addEventListener('pointerleave', pause)
     card.addEventListener('pointercancel', pause)
-    card.addEventListener('pointerenter', async event => {
+    card.addEventListener('pointerenter', event => {
       if (!desktop.matches || event.pointerType !== 'mouse') return
       pause()
-      active = art
-      art.classList.add('playing')
-      if (art.shadowRoot) return
-      const controller = new AbortController()
-      pending = controller
-      try {
-        const { signal } = controller
-        const response = await fetch(art.dataset.src, { signal })
-        if (!response.ok) throw new Error(response.statusText)
-        const text = await response.text()
-        if (signal.aborted) return
-        const svg = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement
-        if (svg.localName !== 'svg') return
-        const root = art.attachShadow({ mode: 'open' })
-        const slot = document.createElement('slot')
-        const link = document.createElement('link')
-        link.rel = 'stylesheet'
-        link.href = 'css/model-animation.css'
-        link.onload = () => slot.replaceWith(document.importNode(svg, true))
-        root.append(slot, link)
-      } catch (error) {
-        if (!controller.signal.aborted) console.warn('Model preview unavailable', error)
-      } finally {
-        if (pending === controller) pending = null
-      }
+      timer = setTimeout(() => {
+        timer = null
+        let video = art.querySelector('video')
+        if (!video) {
+          video = document.createElement('video')
+          video.src = art.dataset.src
+          video.muted = true
+          video.loop = true
+          video.playsInline = true
+          video.preload = 'auto'
+          video.disablePictureInPicture = true
+          video.disableRemotePlayback = true
+          video.setAttribute('aria-hidden', 'true')
+          video.addEventListener('playing', () => {
+            video.classList.add('ready')
+          })
+          art.append(video)
+        }
+        active = video
+        activeArt = art
+        art.classList.add('playing')
+        video.play().then(() => {
+          if (active !== video) video.pause()
+        }).catch(() => {})
+      }, 60)
     })
   }
 }
