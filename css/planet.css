@@ -37,8 +37,8 @@
   clip-path: circle(50%);
 }
 
-@media not ((min-width: 1024px) and (hover: hover) and (pointer: fine)) {
-  @media not ((min-width: 1200px) and (orientation: landscape)) {
+@media not ((width >= 1024px) and (hover: hover) and (pointer: fine)) {
+  @media not ((width >= 1200px) and (orientation: landscape)) {
     :root {
       --diameter: min(154vw, 82svh);
     }
@@ -46,7 +46,7 @@
     .orb {
       position: absolute;
       z-index: -1;
-      right: calc(var(--diameter) * -.52);
+      right: calc(var(--diameter) * -0.52);
       top: 50svh;
       transform: translateY(-50%);
     }
@@ -63,13 +63,14 @@
       }
 
       .orb {
-        right: calc(var(--diameter) * -.5);
+        right: calc(var(--diameter) * -0.5);
       }
     }
   }
 }
 
-@media (min-width: 1024px) and (hover: hover) and (pointer: fine), (min-width: 1200px) and (orientation: landscape) {
+@media (width >= 1024px) and (hover: hover) and (pointer: fine),
+  (width >= 1200px) and (orientation: landscape) {
   :root {
     --diameter: min(41vw, 69svh);
   }
