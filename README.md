@@ -86,8 +86,6 @@
   <sub>Want to help? See <a href="CONTRIBUTING.md">CONTRIBUTING.md</a></sub>
 </p>
 
-
-
 <h2 align="center">🗺️ Roadmap</h2>
 
 <p align="center">
@@ -224,10 +222,10 @@ See the ""LICENSE"" (LICENSE) file for the complete license terms.
 
 <h1 align="center">Team</h1>
 <p align="center">The oredlab Team — oredlab.com
-  
-  - Albaze (Harsh)
-  - Koe (Anish)
-  
+
+- Albaze (Harsh)
+- Koe (Anish)
+
 </p>
 
 <div align="center">
@@ -264,4 +262,3 @@ See the ""LICENSE"" (LICENSE) file for the complete license terms.
 </table>
 
 </div>
-

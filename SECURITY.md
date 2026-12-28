@@ -4,12 +4,11 @@
 
 Security updates are provided for the versions listed below.
 
-| Version          | Security Updates |
-| -------          | :--------------: |
-| Latest release   | ✅ Supported       |
+| Version          |  Security Updates  |
+| ---------------- | :----------------: |
+| Latest release   |    ✅ Supported    |
 | Previous release | ⚠️ Limited support |
-| Older releases   | ❌ Not supported |
-
+| Older releases   |  ❌ Not supported  |
 
 ## Reporting a Vulnerability
 
