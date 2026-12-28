@@ -19,6 +19,7 @@ h1 {
   padding: 0.85em 2em;
   transition: background-color 0.18s;
 }
+
 .view:hover {
   background: #a6ebf6;
 }
@@ -41,6 +42,7 @@ h1 {
       letter-spacing: -0.015em;
       line-height: 1.4;
     }
+
     .intro p {
       margin: 1.3em 0;
       width: 51vw;
@@ -61,6 +63,7 @@ h1 {
           transparent 100%
         );
       }
+
       h1,
       .intro p {
         text-shadow: 0 1px 5px #020913;
@@ -71,12 +74,15 @@ h1 {
       .hero {
         padding-block: max(4.6rem, 17svh) 2rem;
       }
+
       h1 {
         font-size: clamp(2rem, 6vw, 4rem);
       }
+
       .intro {
         font-size: clamp(1rem, 2.4vw, 1.3rem);
       }
+
       .intro p {
         margin: 1em 0;
       }
@@ -111,6 +117,7 @@ h1 {
     line-height: 1.38;
     letter-spacing: -0.022em;
   }
+
   .intro p {
     margin: 0 0 1.28em;
   }

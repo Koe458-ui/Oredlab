@@ -42,6 +42,7 @@
   font-style: italic;
   font-weight: 500;
 }
+
 #footer a:hover,
 #footer button:hover {
   color: var(--accent);
@@ -63,23 +64,29 @@
     grid-template-columns: 1fr 1fr;
     gap: 1.6rem 0.65rem;
   }
+
   .footer-brand {
     grid-column: 1 / -1;
   }
+
   #footer a,
   #footer button {
     min-height: 44px;
   }
+
   .footer-links h2 {
     margin-bottom: 0.15em;
   }
+
   .footer-links:last-child {
     grid-column: 1 / -1;
   }
+
   #footer .footer-links:last-child a {
     display: inline-flex;
     margin-right: 0.75em;
   }
+
   .footer-base {
     font-size: 0.875rem;
   }

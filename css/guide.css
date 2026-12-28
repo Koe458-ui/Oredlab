@@ -6,6 +6,7 @@
   text-align: center;
   text-wrap: balance;
 }
+
 #guide-title span {
   display: block;
 }
@@ -16,6 +17,7 @@
   list-style: none;
   border-bottom: 1px solid #cdced3;
 }
+
 .guide-list li {
   border-top: 1px solid #cdced3;
 }
@@ -51,9 +53,11 @@
   width: clamp(1.6rem, 2.25vw, 2.25rem);
   height: auto;
 }
+
 .guide-step:is(:hover, :focus-visible) {
   color: var(--action);
 }
+
 .guide-step:focus-visible {
   outline-color: var(--action);
 }
@@ -68,10 +72,12 @@
     gap: 1rem;
     padding: 1.5rem 1%;
   }
+
   .guide-name {
     grid-column: 2 / -1;
     font-size: clamp(1.35rem, 5.6vw, 1.8rem);
   }
+
   .guide-description {
     grid-column: 1 / 3;
   }

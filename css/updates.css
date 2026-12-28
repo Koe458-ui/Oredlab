@@ -20,6 +20,7 @@
   min-width: 0;
   color: #16171a;
 }
+
 .update + .update {
   border-left: 1px solid #dcdde0;
 }
@@ -99,6 +100,7 @@
   background: #d62121;
   font-size: 1.1rem;
 }
+
 .update button:hover span {
   background: #171920;
 }
@@ -119,6 +121,7 @@
     scroll-snap-type: x mandatory;
     scrollbar-width: thin;
   }
+
   .update {
     scroll-snap-align: start;
   }

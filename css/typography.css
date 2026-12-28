@@ -18,6 +18,7 @@ summary,
 .metric-grid h2 {
   font-family: var(--subheading);
 }
+
 h1,
 h2 {
   font-family: var(--heading);
@@ -29,6 +30,7 @@ p,
 .model-questions dd {
   font-family: var(--paragraph);
 }
+
 code {
   font-family: inherit;
 }

@@ -105,6 +105,7 @@
   transform: rotate(-1.5deg);
   text-shadow: 0.4px 0.3px 1px #664b3538;
 }
+
 #photo-2 time {
   transform: rotate(1deg);
 }
@@ -145,26 +146,32 @@
   line-height: 1.25;
   transform: rotate(1.5deg);
 }
+
 .lead mark:nth-child(2) {
   transform: rotate(-2deg);
   background: var(--action);
   color: white;
 }
+
 .lead mark:last-child {
   background: var(--ink);
   color: white;
 }
+
 .about-copy p:not(.lead) {
   color: #4f5360;
 }
+
 .about-copy ul {
   list-style: none;
   margin: 1.4em 0 2em;
   padding: 0;
 }
+
 .about-copy li {
   margin: 0.55em 0;
 }
+
 .about-copy li::before {
   content: "›";
   color: var(--action);
@@ -177,9 +184,11 @@
   padding: 0.95em 1.6em;
   border-radius: 2em;
 }
+
 .learn:hover {
   background: var(--action);
 }
+
 .learn:focus-visible {
   outline-color: var(--action);
 }
@@ -189,12 +198,15 @@
     grid-template-columns: 100%;
     gap: 2rem;
   }
+
   .about-opening h2 {
     font-size: clamp(1.9rem, 7.7vw, 3.5rem);
   }
+
   .photos {
     width: min(96%, 28rem);
   }
+
   .about-copy {
     grid-area: auto;
   }
