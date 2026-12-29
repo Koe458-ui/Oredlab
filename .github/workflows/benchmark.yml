@@ -1,0 +1,226 @@
+name: Benchmark
+
+on:
+  schedule:
+    - cron: "0 5 * * 0" # Weekly, Sundays 05:00 UTC
+  workflow_dispatch:
+    inputs:
+      epochs:
+        description: Training epochs for the fixed-seed convergence benchmark
+        type: string
+        default: "3"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  benchmark:
+    name: CPU throughput & convergence benchmark
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install package (CPU-only torch)
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e .
+
+      - name: Run fixed-seed training benchmark
+        env:
+          EPOCHS: ${{ inputs.epochs || '3' }}
+        run: |
+          C="tests/configs/language_model.yaml"
+          BENCH_ARGS=(
+            --set data.source=generated
+            --set data.corpus.dir=data/raw/bench_corpus
+            --set data.corpus.sentence_lines=400
+            --set data.corpus.max_operand=9
+            --set data.corpus.arithmetic_repeats=4
+            --set data.block_size=32
+            --set data.stride=16
+            --set data.batch_size=8
+            --set model.d_model=64
+            --set model.n_layer=2
+            --set model.n_head=4
+            --set model.d_ff=128
+            --set training.device=cpu
+            --set seed=1337
+          )
+          python scripts/generate_corpus.py --config "$C" "${BENCH_ARGS[@]}"
+          python scripts/train.py \
+            --config "$C" \
+            --generated-corpus "${BENCH_ARGS[@]}" \
+            --set "training.epochs=$EPOCHS" \
+            --run-name ci_bench
+
+      - name: Measure throughput, quality metrics, and write summary
+        env:
+          COMMIT_SHA: ${{ github.sha }}
+          EPOCHS: ${{ inputs.epochs || '3' }}
+        run: |
+          python - <<'PY'
+          import json
+          import math
+          import os
+          import resource
+          import time
+          from pathlib import Path
+
+          import torch
+          import torch.nn.functional as F
+
+          from ored.config import load_config
+          from ored.evaluation.lm_evaluator import evaluate_language_model
+          from ored.models.registry import build_model
+          from ored.utils.seed import set_seed
+
+          set_seed(1337, True)
+
+          # 1. Fixed CPU forward+backward throughput micro-benchmark
+          cfg = load_config(
+              "tests/configs/language_model.yaml",
+              overrides=[
+                  "data.source=generated",
+                  "data.vocab_size=1024",
+                  "data.block_size=128",
+                  "data.stride=64",
+                  "data.batch_size=4",
+                  "model.d_model=128",
+                  "model.n_layer=4",
+                  "model.n_head=4",
+                  "model.d_ff=512",
+                  "model.dropout=0.0",
+                  "training.device=cpu",
+              ],
+          )
+          device = torch.device("cpu")
+          model = build_model(cfg, vocab_size=cfg.data.vocab_size).to(device)
+          model.train()
+          x = torch.randint(0, cfg.data.vocab_size, (4, 128), device=device)
+          optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3)
+
+          for _ in range(2):
+              optimizer.zero_grad(set_to_none=True)
+              logits = model(x)
+              loss = F.cross_entropy(logits.reshape(-1, logits.size(-1)), x.reshape(-1))
+              loss.backward()
+              optimizer.step()
+
+          timed_steps = 8
+          t0 = time.perf_counter()
+          for _ in range(timed_steps):
+              optimizer.zero_grad(set_to_none=True)
+              logits = model(x)
+              loss = F.cross_entropy(logits.reshape(-1, logits.size(-1)), x.reshape(-1))
+              loss.backward()
+              optimizer.step()
+          elapsed = time.perf_counter() - t0
+          tokens = timed_steps * 4 * 128
+          tok_per_s = tokens / max(elapsed, 1e-9)
+          ms_per_step = (elapsed / timed_steps) * 1000.0
+          max_rss_mb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0
+
+          # 2. Evaluate the trained fixed-seed benchmark checkpoint
+          eval_out = evaluate_language_model(
+              "checkpoints/ci_bench/best.pt",
+              splits=["train", "val", "test"],
+              device="cpu",
+              n_samples=1,
+              sample_tokens=48,
+              arithmetic_limit=20,
+              seed=1234,
+          )
+          splits = eval_out["splits"]
+          arith = eval_out["arithmetic"]
+
+          results = {
+              "commit": os.environ["COMMIT_SHA"][:7],
+              "torch": torch.__version__,
+              "cpu_threads": torch.get_num_threads(),
+              "epochs": int(os.environ["EPOCHS"]),
+              "microbench": {
+                  "params": int(sum(p.numel() for p in model.parameters())),
+                  "tokens_per_second": round(tok_per_s, 1),
+                  "ms_per_step": round(ms_per_step, 1),
+                  "max_rss_mb": round(max_rss_mb, 1),
+              },
+              "splits": {
+                  name: {
+                      "loss": round(float(m["loss"]), 4),
+                      "bpc": round(float(m["bpc"]), 4),
+                      "perplexity": round(float(m["perplexity"]), 3),
+                  }
+                  for name, m in splits.items()
+              },
+              "arithmetic_test": {
+                  "correct": int(arith.correct),
+                  "total": int(arith.total),
+                  "accuracy": round(float(arith.accuracy), 4),
+              },
+          }
+
+          # Sanity-check finiteness (fail on NaN/Inf regressions)
+          assert math.isfinite(tok_per_s) and tok_per_s > 0
+          for name, m in results["splits"].items():
+              for key in ("loss", "bpc", "perplexity"):
+                  if not math.isfinite(m[key]):
+                      raise SystemExit(f"Non-finite {name}.{key}: {m[key]}")
+
+          Path("benchmark-results.json").write_text(
+              json.dumps(results, indent=2) + "\n", encoding="utf-8"
+          )
+
+          summary_lines = [
+              f"## OredAI CPU Benchmark (`{results['commit']}`)",
+              "",
+              f"- PyTorch `{results['torch']}` | CPU threads: `{results['cpu_threads']}` | Epochs: `{results['epochs']}`",
+              "",
+              "### Throughput micro-benchmark (fwd + bwd + AdamW)",
+              "| Metric | Value |",
+              "| --- | --- |",
+              f"| Parameters | {results['microbench']['params']:,} |",
+              f"| Throughput | **{results['microbench']['tokens_per_second']:,.1f} tok/s** |",
+              f"| Step time | {results['microbench']['ms_per_step']:.1f} ms |",
+              f"| Peak RSS | {results['microbench']['max_rss_mb']:.1f} MB |",
+              "",
+              "### Fixed-seed convergence benchmark",
+              "| Split | Loss | Bits/char | Perplexity |",
+              "| --- | --- | --- | --- |",
+          ]
+          for name in ("train", "val", "test"):
+              m = results["splits"][name]
+              summary_lines.append(
+                  f"| {name} | {m['loss']:.4f} | {m['bpc']:.4f} | {m['perplexity']:.3f} |"
+              )
+          summary_lines += [
+              "",
+              f"Held-out arithmetic: **{results['arithmetic_test']['correct']}/{results['arithmetic_test']['total']}** "
+              f"({results['arithmetic_test']['accuracy']:.1%})",
+          ]
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_path:
+              with open(summary_path, "a", encoding="utf-8") as f:
+                  f.write("\n".join(summary_lines) + "\n")
+          print(json.dumps(results, indent=2))
+          PY
+
+      - name: Upload benchmark results JSON
+        uses: actions/upload-artifact@v7
+        with:
+          name: benchmark-results
+          path: benchmark-results.json
+          if-no-files-found: error
+          retention-days: 90
