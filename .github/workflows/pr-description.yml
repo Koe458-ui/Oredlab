@@ -1,0 +1,140 @@
+name: PR Description Summary
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  update-description:
+    name: Update PR description sentence
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Update changed and added files sentence
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          IS_FORK: ${{ github.event.pull_request.head.repo.full_name != github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import urllib.error
+          import urllib.request
+
+          START = "<!-- pr_summary:start -->"
+          END = "<!-- pr_summary:end -->"
+          MAX_LISTED = 10
+
+          repo = os.environ["REPO"]
+          pr_number = os.environ["PR_NUMBER"]
+          token = os.environ["GITHUB_TOKEN"]
+          is_fork = os.environ["IS_FORK"].lower() == "true"
+
+          def api(method: str, path: str, payload: dict | None = None):
+              data = json.dumps(payload).encode("utf-8") if payload is not None else None
+              headers = {
+                  "Authorization": f"Bearer {token}",
+                  "Accept": "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28",
+              }
+              if data is not None:
+                  headers["Content-Type"] = "application/json"
+              req = urllib.request.Request(
+                  f"https://api.github.com/repos/{repo}{path}",
+                  data=data,
+                  headers=headers,
+                  method=method,
+              )
+              with urllib.request.urlopen(req, timeout=15) as resp:
+                  return json.load(resp)
+
+          def api_pages(path: str) -> list:
+              items = []
+              for page in range(1, 31):
+                  chunk = api("GET", f"{path}?per_page=100&page={page}")
+                  if not chunk:
+                      break
+                  items.extend(chunk)
+                  if len(chunk) < 100:
+                      break
+              return items
+
+          def fmt_list(files: list[str]) -> str:
+              if len(files) > MAX_LISTED:
+                  extra = len(files) - MAX_LISTED
+                  head = ", ".join(f"`{f}`" for f in files[:MAX_LISTED])
+                  return f"{head}, and {extra} more file{'s' if extra != 1 else ''}"
+              quoted = [f"`{f}`" for f in files]
+              if len(quoted) == 1:
+                  return quoted[0]
+              if len(quoted) == 2:
+                  return f"{quoted[0]} and {quoted[1]}"
+              return f"{', '.join(quoted[:-1])}, and {quoted[-1]}"
+
+          def build_sentence(added: list[str], modified: list[str]) -> str:
+              parts = []
+              if added:
+                  parts.append(f"adds {fmt_list(added)}")
+              if modified:
+                  parts.append(f"modifies {fmt_list(modified)}")
+              if not parts:
+                  return "This PR does not add or modify any files."
+              return f"This PR {' and '.join(parts)}."
+
+          def merge_body(existing: str, block: str) -> str:
+              pattern = re.compile(
+                  re.escape(START) + r".*?" + re.escape(END),
+                  flags=re.DOTALL,
+              )
+              if pattern.search(existing):
+                  return pattern.sub(lambda _: block, existing, count=1)
+              base = existing.rstrip()
+              return f"{base}\n\n{block}\n" if base else f"{block}\n"
+
+          files = api_pages(f"/pulls/{pr_number}/files")
+          added = [f["filename"] for f in files if f.get("status") == "added"]
+          modified = [f["filename"] for f in files if f.get("status") == "modified"]
+
+          sentence = build_sentence(added, modified)
+          block = f"{START}\n{sentence}\n{END}"
+          print(sentence)
+
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_path:
+              with open(summary_path, "a", encoding="utf-8") as out:
+                  out.write(f"{sentence}\n")
+
+          if is_fork:
+              print("Skipping PR description edit on fork PR (token is read-only).")
+              raise SystemExit(0)
+
+          pr_data = api("GET", f"/pulls/{pr_number}")
+          current_body = pr_data.get("body") or ""
+          updated_body = merge_body(current_body, block)
+
+          if updated_body == current_body:
+              print("PR description already up to date.")
+              raise SystemExit(0)
+
+          try:
+              api("PATCH", f"/pulls/{pr_number}", {"body": updated_body})
+              print(f"Updated PR #{pr_number} description.")
+          except urllib.error.HTTPError as exc:
+              if exc.code == 403:
+                  print(
+                      "Unable to edit PR description (HTTP 403). Check Settings -> Actions -> General -> Workflow permissions."
+                  )
+              else:
+                  raise
+          PY

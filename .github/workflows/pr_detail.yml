@@ -1,0 +1,164 @@
+name: pr_detail
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-detail:
+    name: Post PR details comment
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Summarize changed files, LOC, size, and authors
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          IS_FORK: ${{ github.event.pull_request.head.repo.full_name != github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import urllib.error
+          import urllib.request
+
+          MARKER = "<!-- pr_detail -->"
+          MAX_FILE_ROWS = 50
+
+          repo = os.environ["REPO"]
+          pr_number = os.environ["PR_NUMBER"]
+          pr_author = os.environ["PR_AUTHOR"]
+          token = os.environ["GITHUB_TOKEN"]
+          is_fork = os.environ["IS_FORK"].lower() == "true"
+
+          def api(method: str, path: str, payload: dict | None = None):
+              data = json.dumps(payload).encode("utf-8") if payload is not None else None
+              headers = {
+                  "Authorization": f"Bearer {token}",
+                  "Accept": "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28",
+              }
+              if data is not None:
+                  headers["Content-Type"] = "application/json"
+              req = urllib.request.Request(
+                  f"https://api.github.com/repos/{repo}{path}",
+                  data=data,
+                  headers=headers,
+                  method=method,
+              )
+              with urllib.request.urlopen(req, timeout=15) as resp:
+                  return json.load(resp)
+
+          def api_pages(path: str) -> list:
+              items = []
+              sep = "&" if "?" in path else "?"
+              for page in range(1, 31):
+                  chunk = api("GET", f"{path}{sep}per_page=100&page={page}")
+                  if not chunk:
+                      break
+                  items.extend(chunk)
+                  if len(chunk) < 100:
+                      break
+              return items
+
+          def size_label(total_loc: int) -> str:
+              if total_loc <= 25:
+                  return "XS"
+              if total_loc <= 100:
+                  return "S"
+              if total_loc <= 300:
+                  return "M"
+              if total_loc <= 750:
+                  return "L"
+              return "XL"
+
+          files = api_pages(f"/pulls/{pr_number}/files")
+          commits = api_pages(f"/pulls/{pr_number}/commits")
+
+          total_add = sum(f.get("additions", 0) for f in files)
+          total_del = sum(f.get("deletions", 0) for f in files)
+          total_loc = total_add + total_del
+          size = size_label(total_loc)
+
+          # Collect unique commit authors in order
+          commit_authors: list[str] = []
+          for c in commits:
+              gh_author = c.get("author") or {}
+              if gh_author.get("login"):
+                  name = f"@{gh_author['login']}"
+              else:
+                  raw_name = ((c.get("commit") or {}).get("author") or {}).get("name") or "unknown"
+                  name = raw_name
+              if name not in commit_authors:
+                  commit_authors.append(name)
+
+          authors_str = ", ".join(commit_authors) if commit_authors else f"@{pr_author}"
+
+          lines = [
+              MARKER,
+              f"### PR Details — Size: **`{size}`**",
+              "",
+              "| Field | Value |",
+              "| --- | --- |",
+              f"| Opened by | @{pr_author} |",
+              f"| Commit author(s) | {authors_str} |",
+              f"| Files changed | {len(files)} |",
+              f"| Total LOC changed | **{total_loc:,}** (`+{total_add:,}` / `-{total_del:,}`) |",
+              f"| Size | **`{size}`** (`XS ≤25`, `S ≤100`, `M ≤300`, `L ≤750`, `XL >750`) |",
+              "",
+              "#### Changed files",
+              "| File | Status | Changes |",
+              "| --- | --- | --- |",
+          ]
+
+          for f in files[:MAX_FILE_ROWS]:
+              fname = f["filename"]
+              if f.get("status") == "renamed" and f.get("previous_filename"):
+                  fname = f"{f['previous_filename']} → {fname}"
+              lines.append(
+                  f"| `{fname}` | {f.get('status', 'modified')} | `+{f.get('additions', 0)}` / `-{f.get('deletions', 0)}` |"
+              )
+          if len(files) > MAX_FILE_ROWS:
+              lines.append(f"| _...and {len(files) - MAX_FILE_ROWS} more file(s)_ | | |")
+
+          body = "\n".join(lines) + "\n"
+
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_path:
+              with open(summary_path, "a", encoding="utf-8") as out:
+                  out.write(body)
+
+          if is_fork:
+              print("Skipping PR comment on fork PR (token is read-only). Summary written to job summary.")
+              raise SystemExit(0)
+
+          comments = api_pages(f"/issues/{pr_number}/comments")
+          existing = next(
+              (c for c in comments if MARKER in (c.get("body") or "")),
+              None,
+          )
+          try:
+              if existing:
+                  api("PATCH", f"/issues/comments/{existing['id']}", {"body": body})
+                  print(f"Updated existing PR comment {existing['id']}")
+              else:
+                  created = api("POST", f"/issues/{pr_number}/comments", {"body": body})
+                  print(f"Created PR comment {created['id']}")
+          except urllib.error.HTTPError as exc:
+              if exc.code == 403:
+                  print(
+                      "Unable to post PR comment (HTTP 403). Check Settings -> Actions -> General -> Workflow permissions."
+                  )
+              else:
+                  raise
+          PY
