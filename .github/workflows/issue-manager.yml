@@ -1,0 +1,183 @@
+name: Automatic Issue Manager
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  triage:
+    name: Auto-label issue
+    if: github.event.action == 'opened' || contains(github.event.issue.labels.*.name, 'needs-triage')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Classify issue and apply labels
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import urllib.error
+          import urllib.request
+
+          MARKER = "<!-- issue_manager -->"
+          MANAGED_LABELS = {
+              "bug": ("d73a4a", "Something isn't working"),
+              "enhancement": ("a2eeef", "New feature or request"),
+              "question": ("d876e3", "Further information is requested"),
+              "documentation": ("0075ca", "Improvements or additions to documentation"),
+              "needs-triage": ("fbca04", "Could not auto-classify confidently"),
+          }
+
+          RULES: dict[str, list[tuple[str, int]]] = {
+              "bug": [
+                  (r"##\s*describe the bug", 5),
+                  (r"##\s*to reproduce", 4),
+                  (r"##\s*expected behavior", 3),
+                  (r"\b(traceback|exception|assertionerror|keyerror|typeerror|valueerror|runtimeerror|importerror|modulenotfounderror)\b", 4),
+                  (r"\b(crash|crashed|crashing|segfault|oom|out of memory|cuda error)\b", 4),
+                  (r"\b(bug|broken|error|fail|failed|failing|failure|regression|corrupt|mismatch)\b", 2),
+                  (r"\b(doesn'?t work|not working|won'?t start|won'?t run|nan|inf|timeout|http\s*500)\b", 3),
+              ],
+              "enhancement": [
+                  (r"##\s*describe the solution you'?d like", 5),
+                  (r"##\s*is your feature request related", 5),
+                  (r"\b(feature request|new feature|enhancement|proposal)\b", 4),
+                  (r"\b(add support|support for|would be nice|could we add|please add|option to|ability to)\b", 3),
+                  (r"\b(feature|suggest|suggestion|improve|improvement|optimize|implement|allow|request)\b", 2),
+              ],
+              "question": [
+                  (r"\b(how do i|how to|how can i|what is|why does|why is|where is|can i|does ored)\b", 4),
+                  (r"\b(difference between|didn'?t understand|confused|clarification|explanation)\b", 3),
+                  (r"\b(question|help|usage|guidance|example command)\b", 2),
+              ],
+              "documentation": [
+                  (r"\b(readme|linux_setup|mac_setup|window_setup|setup guide|oredlab)\b", 4),
+                  (r"\b(documentation|docs|docstring|broken link|dead link|typo|spelling|outdated)\b", 3),
+                  (r"\b(guide|tutorial|instructions|comment|changelog|license|markdown|\.md\b)\b", 2),
+              ],
+          }
+
+          repo = os.environ["REPO"]
+          issue_number = os.environ["ISSUE_NUMBER"]
+          author = os.environ["ISSUE_AUTHOR"]
+          title = os.environ.get("ISSUE_TITLE") or ""
+          body = os.environ.get("ISSUE_BODY") or ""
+          token = os.environ["GITHUB_TOKEN"]
+
+          def api(method: str, path: str, payload: dict | None = None):
+              data = json.dumps(payload).encode("utf-8") if payload is not None else None
+              headers = {
+                  "Authorization": f"Bearer {token}",
+                  "Accept": "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28",
+              }
+              if data is not None:
+                  headers["Content-Type"] = "application/json"
+              req = urllib.request.Request(
+                  f"https://api.github.com/repos/{repo}{path}",
+                  data=data,
+                  headers=headers,
+                  method=method,
+              )
+              with urllib.request.urlopen(req, timeout=15) as resp:
+                  return json.load(resp)
+
+          def ensure_label(name: str) -> None:
+              color, desc = MANAGED_LABELS[name]
+              try:
+                  api("POST", "/labels", {"name": name, "color": color, "description": desc})
+              except urllib.error.HTTPError as exc:
+                  if exc.code != 422:  # 422 = label already exists
+                      raise
+
+          def classify(issue_title: str, issue_body: str) -> tuple[list[str], dict[str, int]]:
+              t_low = issue_title.lower()
+              full = f"{t_low}\n{issue_body.lower()}"
+              scores: dict[str, int] = {}
+              for label, patterns in RULES.items():
+                  score = 0
+                  for pattern, weight in patterns:
+                      if re.search(pattern, t_low):
+                          score += weight * 2  # title matches carry extra weight
+                      elif re.search(pattern, full):
+                          score += weight
+                  scores[label] = score
+              if t_low.strip().endswith("?"):
+                  scores["question"] += 4
+
+              ranked = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)
+              best_label, best_score = ranked[0]
+              if best_score < 2:
+                  return ["needs-triage"], scores
+
+              chosen = [best_label]
+              for label, score in ranked[1:]:
+                  if score >= 4 and score >= best_score * 0.6:
+                      chosen.append(label)
+              return chosen, scores
+
+          detected, scores = classify(title, body)
+          print(f"Issue #{issue_number} scores: {scores} -> labels: {detected}")
+
+          # Preserve existing non-managed labels; replace only managed labels
+          issue_data = api("GET", f"/issues/{issue_number}")
+          existing_labels = [lbl["name"] for lbl in issue_data.get("labels", [])]
+          keep = [name for name in existing_labels if name not in MANAGED_LABELS]
+          final_labels = list(dict.fromkeys(keep + detected))
+
+          for name in detected:
+              ensure_label(name)
+          api("PUT", f"/issues/{issue_number}/labels", {"labels": final_labels})
+
+          label_badges = ", ".join(f"`{name}`" for name in detected)
+          note = (
+              "Could not confidently match a category — marked for manual review."
+              if detected == ["needs-triage"]
+              else f"Detected type: {label_badges}."
+          )
+          comment_body = "\n".join(
+              [
+                  MARKER,
+                  f"Thanks for opening this issue, @{author}!",
+                  "",
+                  f"{note} Feel free to edit the title/description or adjust labels if needed.",
+              ]
+          )
+
+          comments = api("GET", f"/issues/{issue_number}/comments?per_page=100")
+          existing_comment = next(
+              (c for c in comments if MARKER in (c.get("body") or "")),
+              None,
+          )
+          if existing_comment:
+              api("PATCH", f"/issues/comments/{existing_comment['id']}", {"body": comment_body})
+              print(f"Updated triage comment {existing_comment['id']}")
+          else:
+              created = api("POST", f"/issues/{issue_number}/comments", {"body": comment_body})
+              print(f"Created triage comment {created['id']}")
+
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_path:
+              with open(summary_path, "a", encoding="utf-8") as out:
+                  out.write(
+                      f"### Issue #{issue_number} Triage\n"
+                      f"- Applied label(s): {label_badges}\n"
+                      f"- Scores: `{scores}`\n"
+                  )
+          PY
