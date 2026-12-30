@@ -1,32 +1,31 @@
 <p align="center">
-  <img src="./assets/svg/logo.svg" width="120" alt="Logo">
+  <img src="./assets/svg/logo.svg" width="120" alt="Oredlab Logo">
 </p>
 
-<h1 align="center">Oredlab </h1>
-<p align="center"> Artificial intelligence • local download</p>
+<h1 align="center">Oredlab</h1>
+<p align="center">Website for <b>Ored AI</b> • <a href="https://oredlab.com">oredlab.com</a></p>
 
-[![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
-[![Python](https://img.shields.io/badge/Python-3.x-blue?logo=python&logoColor=white)](https://www.python.org/)
-[![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=flat&logo=pytorch&logoColor=white)](https://pytorch.org/)
-[![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-yellow?logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
-[![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
-[![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
-![Cloudflare](https://img.shields.io/badge/Cloudflare-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)
-![AWS](https://img.shields.io/badge/AWS-232F3E?style=for-the-badge&logo=amazonwebservices&logoColor=white)
-[![GitHub Last Commit](https://img.shields.io/github/last-commit/Koe458-ui/Ored?style=flat)](https://github.com/Koe458-ui/Ored)
-
-<h1 align="center">Ored AI - Runs on your machine </h1>
 <p align="center">
-  <b>oredlab</b> is an independent AI model built from the ground up, designed to be accessible, downloadable, and free to run locally.
+  ![License](https://img.shields.io/badge/license-All%20rights%20reserved-475569.svg)
+  [![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
+  [![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
+  [![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-yellow?logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+  ![Cloudflare](https://img.shields.io/badge/Cloudflare-F38020?style=flat&logo=cloudflare&logoColor=white)
+  [![GitHub Last Commit](https://img.shields.io/github/last-commit/Koe458-ui/Oredlab?style=flat)](https://github.com/Koe458-ui/Oredlab)
+</p>
+
+<p align="center">
+  <b>Looking for the AI model code, setup guides, or model roadmap?</b><br />
+  All AI code has moved to <a href="https://github.com/Koe458-ui/OredAI"><b>Koe458-ui/OredAI</b></a>.
 </p>
 
 <div align="center">
 
-<h2>🌐 Live Site</h2>
+<h2>🌐 Site &amp; Repositories</h2>
 
 <table>
   <tr>
-    <td><b>URL</b></td>
+    <td><b>Live site</b></td>
     <td><a href="https://oredlab.com">oredlab.com</a></td>
   </tr>
   <tr>
@@ -34,230 +33,225 @@
     <td>Cloudflare Workers</td>
   </tr>
   <tr>
-    <td><b>Repo</b></td>
-    <td><a href="https://github.com/Koe458-ui/oredlab">Koe458-ui/oredlab</a></td>
+    <td><b>Website repo</b></td>
+    <td><a href="https://github.com/Koe458-ui/Oredlab">Koe458-ui/Oredlab</a> (this repo)</td>
+  </tr>
+  <tr>
+    <td><b>AI code repo</b></td>
+    <td><a href="https://github.com/Koe458-ui/OredAI">Koe458-ui/OredAI</a> (MIT License)</td>
   </tr>
 </table>
 
 </div>
 
-<h2 align="center">✨ Features</h2>
-
-<p align="center">
-  Everything Ored is built around: simple, private and yours.
-</p>
+<h2 align="center">✨ What's in This Repo</h2>
 
 <div align="center">
 
 <table>
   <tr>
-    <th align="center">Feature</th>
+    <th align="center">Part</th>
     <th align="center">Details</th>
   </tr>
   <tr>
-    <td align="center">🧱 <b>Built from scratch</b></td>
-    <td align="center">Our own model, not a wrapper around someone else's</td>
+    <td align="center"><b>Main site</b></td>
+    <td align="center"><code>index.html</code>, stylesheets in <code>css/</code>, and scripts in <code>js/</code></td>
   </tr>
   <tr>
-    <td align="center">⬇️ <b>Free local download</b></td>
-    <td align="center">Download Ored and keep it on your own PC</td>
+    <td align="center"><b>Model pages</b></td>
+    <td align="center">12 showcase pages in <code>html/</code> with matching SVGs, stills, MP4s, and icons</td>
   </tr>
   <tr>
-    <td align="center">💻 <b>Local inference</b></td>
-    <td align="center">Runs on your machine, no cloud AI services</td>
+    <td align="center"><b>Assets</b></td>
+    <td align="center">Logo, custom font (<code>lora.woff2</code>), videos, and images under <code>assets/</code></td>
   </tr>
   <tr>
-    <td align="center">🧠 <b>Training and checkpoints</b></td>
-    <td align="center">Currently in training, checkpoints shared when stable</td>
-  </tr>
-  <tr>
-    <td align="center">🔓 <b>Open development</b></td>
-    <td align="center">Public repo and an open roadmap</td>
-  </tr>
-  <tr>
-    <td align="center">🔒 <b>Privacy and independence</b></td>
-    <td align="center">Your prompts stay on your machine, no accounts or API keys</td>
+    <td align="center"><b>Tooling</b></td>
+    <td align="center"><code>tools/svg_to_video.py</code> plus ESLint, Stylelint, HTML Validate, and Prettier</td>
   </tr>
 </table>
 
 </div>
 
 <p align="center">
-  <sub>Want to help? See <a href="CONTRIBUTING.md">CONTRIBUTING.md</a></sub>
+  <sub>Want to help? See <a href="CONTRIBUTING.md">CONTRIBUTING.md</a> • <a href="SECURITY.md">SECURITY.md</a> • <a href="CODE_OF_CONDUCT.md">CODE_OF_CONDUCT.md</a></sub>
 </p>
 
-<h2 align="center">🗺️ Roadmap</h2>
+<h2 align="center">🧪 Local Checks</h2>
 
+Run the same checks CI runs:
+
+```bash
+npm ci
+npm run lint:js
+npm run lint:css
+npm run lint:html
+npm run format:check
+```
+
+<h2 align="center">📁 Repository Structure</h2>
+
+```text
+Oredlab/
+├── .githooks/
+│   └── pre-commit
+├── .github/
+│   ├── ISSUE_TEMPLATE/
+│   │   ├── bug_report.md
+│   │   └── feature_request.md
+│   ├── scripts/
+│   │   └── check_secrets.py
+│   ├── workflows/
+│   │   ├── autofix.yml
+│   │   ├── ci.yml
+│   │   ├── codeql.yml
+│   │   ├── issue-manager.yml
+│   │   ├── pr-description.yml
+│   │   ├── pr_detail.yml
+│   │   └── secret-scan.yml
+│   └── dependabot.yml
+├── assets/
+│   ├── fonts/
+│   │   └── lora.woff2
+│   ├── MP4/
+│   │   ├── blazer.mp4
+│   │   ├── eclipse.mp4
+│   │   ├── horizon.mp4
+│   │   ├── magnetar.mp4
+│   │   ├── nebula.mp4
+│   │   ├── orion.mp4
+│   │   ├── protostar.mp4
+│   │   ├── pulsar.mp4
+│   │   ├── quasar.mp4
+│   │   ├── sirius.mp4
+│   │   ├── supernova.mp4
+│   │   └── void.mp4
+│   ├── stills/
+│   │   ├── blazer.webp
+│   │   ├── eclipse.webp
+│   │   ├── horizon.webp
+│   │   ├── magnetar.webp
+│   │   ├── nebula.webp
+│   │   ├── orion.webp
+│   │   ├── protostar.webp
+│   │   ├── pulsar.webp
+│   │   ├── quasar.webp
+│   │   ├── sirius.webp
+│   │   ├── supernova.webp
+│   │   └── void.webp
+│   └── svg/
+│       ├── blazer.svg
+│       ├── eclipse.svg
+│       ├── horizon.svg
+│       ├── logo.svg
+│       ├── magnetar.svg
+│       ├── nebula.svg
+│       ├── orion.svg
+│       ├── protostar.svg
+│       ├── pulsar.svg
+│       ├── quasar.svg
+│       ├── sirius.svg
+│       ├── supernova.svg
+│       └── void.svg
+├── css/
+│   ├── about.css
+│   ├── dialogs.css
+│   ├── faq.css
+│   ├── footer.css
+│   ├── guide.css
+│   ├── home.css
+│   ├── menu.css
+│   ├── model-page.css
+│   ├── models.css
+│   ├── planet.css
+│   ├── shared.css
+│   ├── typography.css
+│   └── updates.css
+├── html/
+│   ├── blazer.html
+│   ├── eclipse.html
+│   ├── horizon.html
+│   ├── magnetar.html
+│   ├── nebula.html
+│   ├── orion.html
+│   ├── protostar.html
+│   ├── pulsar.html
+│   ├── quasar.html
+│   ├── sirius.html
+│   ├── supernova.html
+│   └── void.html
+├── js/
+│   ├── main.js
+│   ├── model-page.js
+│   ├── models.js
+│   └── planet.js
+├── models/
+│   └── icons/
+│       ├── blazer.svg
+│       ├── eclipse.svg
+│       ├── horizon.svg
+│       ├── magnetar.svg
+│       ├── nebula.svg
+│       ├── orion.svg
+│       ├── protostar.svg
+│       ├── pulsar.svg
+│       ├── quasar.svg
+│       ├── sirius.svg
+│       ├── supernova.svg
+│       └── void.svg
+├── tools/
+│   └── svg_to_video.py
+├── .assetsignore
+├── .gitignore
+├── .htmlvalidate.json
+├── .htmlvalidateignore
+├── .prettierignore
+├── .stylelintrc.json
+├── CODE_OF_CONDUCT.md
+├── CONTRIBUTING.md
+├── eslint.config.js
+├── index.html
+├── package-lock.json
+├── package.json
+├── README.md
+├── SECURITY.md
+└── wrangler.jsonc
+```
+
+<h2 align="center">License</h2>
 <p align="center">
-  Where Ored is today and where it's going.
+  Copyright © 2026 oredlab. All rights reserved.<br />
+  This repository is public for viewing only. No permission is granted to copy, modify, redistribute, or reuse the site code, design, text, logo, or branding without written permission.<br />
+  The AI model code lives in <a href="https://github.com/Koe458-ui/OredAI">OredAI</a> under the MIT License.
 </p>
 
+<h2 align="center">Team</h2>
 <p align="center">
-  <img src="https://img.shields.io/badge/progress-29%25-60a5fa?style=for-the-badge" alt="Progress 29%" />
-</p>
-
-<p align="center">
-  <img src="https://img.shields.io/badge/done-2-34d399?style=flat-square" alt="Done" />
-  <img src="https://img.shields.io/badge/in%20progress-1-60a5fa?style=flat-square" alt="In progress" />
-  <img src="https://img.shields.io/badge/planned-4-8b98a5?style=flat-square" alt="Planned" />
-</p>
-
-<div align="center">
-
-<table>
-  <tr>
-    <th align="center">Status</th>
-    <th align="center">Milestone</th>
-    <th align="center">Details</th>
-  </tr>
-  <tr>
-    <td align="center"><img src="https://img.shields.io/badge/-DONE-34d399?style=flat-square" alt="Done" /></td>
-    <td align="center"><b>Website and domain</b></td>
-    <td align="center"><a href="https://oredlab.com">oredlab.com</a> fully available</td>
-  </tr>
-  <tr>
-    <td align="center"><img src="https://img.shields.io/badge/-DONE-34d399?style=flat-square" alt="Done" /></td>
-    <td align="center"><b>Open repository</b></td>
-    <td align="center">Apache-2.0, contributing, security policy</td>
-  </tr>
-  <tr>
-    <td align="center"><img src="https://img.shields.io/badge/-DONE-34d399?style=flat-square" alt="Done" /></td>
-    <td align="center"><b>First training run</b></td>
-    <td align="center">Training from scratch</td>
-  </tr>
-  <tr>
-    <td align="center"><img src="https://img.shields.io/badge/-PLANNED-8b98a5?style=flat-square" alt="Planned" /></td>
-    <td align="center"><b>First public checkpoint</b></td>
-    <td align="center">Downloadable weights on Releases</td>
-  </tr>
-  <tr>
-    <td align="center"><img src="https://img.shields.io/badge/-PLANNED-8b98a5?style=flat-square" alt="Planned" /></td>
-    <td align="center"><b>Local inference</b></td>
-    <td align="center">Run offline, no cloud, no API key</td>
-  </tr>
-  <tr>
-    <td align="center"><img src="https://img.shields.io/badge/-PLANNED-8b98a5?style=flat-square" alt="Planned" /></td>
-    <td align="center"><b>Setup guides and evaluation</b></td>
-    <td align="center">Windows, macOS, Linux and results</td>
-  </tr>
-  <tr>
-    <td align="center"><img src="https://img.shields.io/badge/-PLANNED-8b98a5?style=flat-square" alt="Planned" /></td>
-    <td align="center"><b>Packaged desktop app</b></td>
-    <td align="center">One-click installer</td>
-  </tr>
-</table>
-
-</div>
-
-<p align="center">
-  <sub>Updated as development moves. Follow along on <a href="https://oredlab.com">oredlab.com</a></sub>
-</p>
-
-<div align="center">
-
-<h2>🗺️ Ored Model Roadmap</h2>
-
-<table>
-  <tr>
-    <th>Model Parameters</th>
-    <th>Status</th>
-    <th>Notes</th>
-    <th>Download</th>
-  </tr>
-  <tr>
-    <td align="center">1M</td>
-    <td align="center">✅ Done</td>
-    <td align="center">First prototype</td>
-    <td align="center"><a href="#">Download</a></td>
-  </tr>
-  <tr>
-    <td align="center">10M</td>
-    <td align="center">✅ Done</td>
-    <td align="center">Improved quality</td>
-    <td align="center"><a href="#">Download</a></td>
-  </tr>
-  <tr>
-    <td align="center">50M</td>
-    <td align="center">🔄 In Progress</td>
-    <td align="center">Training now</td>
-    <td align="center">Coming soon</td>
-  </tr>
-  <tr>
-    <td align="center">100M</td>
-    <td align="center">⏳ Pending</td>
-    <td align="center">Planned</td>
-    <td align="center">-</td>
-  </tr>
-  <tr>
-    <td align="center">250M</td>
-    <td align="center">🔄 In Progress</td>
-    <td align="center">Architecture configured; training a checkpoint remains</td>
-    <td align="center">-</td>
-  </tr>
-  <tr>
-    <td align="center">500M</td>
-    <td align="center">⏳ Pending</td>
-    <td align="center">Planned</td>
-    <td align="center">-</td>
-  </tr>
-  <tr>
-    <td align="center">1B</td>
-    <td align="center">⏳ Pending</td>
-    <td align="center">Planned</td>
-    <td align="center">-</td>
-  </tr>
-</table>
-
-</div>
-
-<h1 align="center">Licence</h1>
-<p align="center">Copyright © 2026 OREDLAB
-
-Licensed under the Apache License, Version 2.0.
-
-You may use, modify, and distribute this project in accordance with the terms of the Apache License 2.0.
-
-See the ""LICENSE"" (LICENSE) file for the complete license terms.
-</p>
-
-<h1 align="center">Team</h1>
-<p align="center">The oredlab Team — oredlab.com
-
-- Albaze (Harsh)
-- Koe (Anish)
-
+  The oredlab Team — <a href="https://oredlab.com">oredlab.com</a><br /><br />
+  Albaze (Harsh)<br />
+  Koe (Anish)
 </p>
 
 <div align="center">
 
 <h2>🙏 Acknowledgments</h2>
 
-<p>A huge thank you to the all the online source tools that helped make ored AI possible :</p>
-
 <table>
   <tr>
-    <th>Tool</th>
+    <th>Resource</th>
     <th>Contribution</th>
   </tr>
   <tr>
-    <td align="center"><b>Claude</b> (Anthropic)</td>
-    <td>Fixed bugs and helped improve the model</td>
+    <td align="center"><b>webflow</b> (innovation)</td>
+    <td>Website design ideas</td>
   </tr>
   <tr>
-    <td align="center"><b>ChatGPT</b> (OpenAI)</td>
-    <td>Helps fix errors in the code</td>
+    <td align="center"><b>Figma</b></td>
+    <td>website structure design</td>
   </tr>
   <tr>
-    <td align="center"><b>Hugging Face</b> (Open source)</td>
-    <td>Helps in data collection</td>
-  </tr>
-  <tr>
-    <td align="center"><b>Edu web</b> (Hugging face)</td>
-    <td>Training data collection</td>
-  </tr>
- <tr>
-    <td align="center"><b>Magnific</b> (Y2k retro design ideas)</td>
-    <td>Website innovative ideas</td>
+    <td align="center"><b>Figma docs</b></td>
+    <td>Fonts choose</td>
   </tr>
 </table>
 
