@@ -77,18 +77,6 @@
   <sub>Want to help? See <a href="CONTRIBUTING.md">CONTRIBUTING.md</a> • <a href="SECURITY.md">SECURITY.md</a> • <a href="CODE_OF_CONDUCT.md">CODE_OF_CONDUCT.md</a></sub>
 </p>
 
-<h2 align="center">🧪 Local Checks</h2>
-
-Run the same checks CI runs:
-
-```bash
-npm ci
-npm run lint:js
-npm run lint:css
-npm run lint:html
-npm run format:check
-```
-
 <h2 align="center">📁 Repository Structure</h2>
 
 ```text
