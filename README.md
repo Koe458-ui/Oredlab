@@ -6,12 +6,12 @@
 <p align="center">Website for <b>Ored AI</b> • <a href="https://oredlab.com">oredlab.com</a></p>
 
 <p align="center">
-  ![License](https://img.shields.io/badge/license-All%20rights%20reserved-475569.svg)
-  [![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
-  [![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
-  [![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-yellow?logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
-  ![Cloudflare](https://img.shields.io/badge/Cloudflare-F38020?style=flat&logo=cloudflare&logoColor=white)
-  [![GitHub Last Commit](https://img.shields.io/github/last-commit/Koe458-ui/Oredlab?style=flat)](https://github.com/Koe458-ui/Oredlab)
+  <img src="https://img.shields.io/badge/license-All%20rights%20reserved-475569.svg" alt="License: All rights reserved" />
+  <a href="https://developer.mozilla.org/en-US/docs/Web/HTML"><img src="https://img.shields.io/badge/HTML5-E34F26?logo=html5&amp;logoColor=white" alt="HTML5" /></a>
+  <a href="https://developer.mozilla.org/en-US/docs/Web/CSS"><img src="https://img.shields.io/badge/CSS3-1572B6?logo=css3&amp;logoColor=white" alt="CSS3" /></a>
+  <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript"><img src="https://img.shields.io/badge/JavaScript-ES6%2B-yellow?logo=javascript&amp;logoColor=black" alt="JavaScript" /></a>
+  <img src="https://img.shields.io/badge/Cloudflare-F38020?style=flat&amp;logo=cloudflare&amp;logoColor=white" alt="Cloudflare" />
+  <a href="https://github.com/Koe458-ui/Oredlab"><img src="https://img.shields.io/github/last-commit/Koe458-ui/Oredlab?style=flat" alt="GitHub Last Commit" /></a>
 </p>
 
 <p align="center">
